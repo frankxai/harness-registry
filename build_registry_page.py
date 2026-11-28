@@ -50,6 +50,7 @@ tbody th{{font-weight:600}}
 @media (max-width:52rem){{
   main,header,footer{{padding-inline:1rem}}
   header{{margin-bottom:0}}
+  h1 small{{display:block;margin-top:.15rem;letter-spacing:normal}}
   main{{padding-block:1.5rem}}
   section:first-child h2{{margin-top:0}}
   table,caption,tbody,tr,tbody th,td{{display:block}}
