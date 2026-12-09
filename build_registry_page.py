@@ -27,24 +27,43 @@ TOKENS = ":root{--bg:#0A0A0B;--panel:#121214;--ink:#E7E7EA;--mut:#9A9AA3;"\
 CSS = f"""
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,sans-serif}}
-main{{max-width:1080px;margin:0 auto;padding:2rem 1.25rem 3rem}}
-header{{border-bottom:1px solid var(--bd);padding:1.75rem 0;margin-bottom:2rem}}
+main,header,footer{{max-width:1080px;margin-inline:auto;padding-inline:1.25rem}}
+main{{padding-block:2rem 3rem}}
+header{{border-bottom:1px solid var(--bd);padding-block:1.75rem;margin-bottom:2rem}}
 h1{{font-size:1.6rem;letter-spacing:-.02em}}
 h1 small{{color:var(--mut);font-weight:400;font-size:.95rem}}
 h2{{font-size:1.15rem;margin:2.25rem 0 .9rem;letter-spacing:-.01em}}
 p.lede{{color:var(--mut);max-width:62ch;margin-top:.5rem}}
 table{{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.93rem}}
 caption{{text-align:left;color:var(--mut);font-size:.85rem;padding:.4rem 0}}
-th,td{{text-align:left;padding:.62rem .7rem;border-bottom:1px solid var(--bd);vertical-align:top}}
-th{{color:var(--mut);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}}
-td.num{{font-variant-numeric:tabular-nums;white-space:nowrap}}
+th,td{{overflow-wrap:anywhere;text-align:left;padding:.62rem .7rem;border-bottom:1px solid var(--bd);vertical-align:top}}
+thead th{{color:var(--mut);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}}
+td time{{font-variant-numeric:tabular-nums;white-space:nowrap}}
 .pill{{display:inline-block;padding:.1rem .5rem;border-radius:99px;font-size:.78rem;border:1px solid var(--bd)}}
 .live{{color:var(--em);border-color:var(--em)}}
 .pend{{color:var(--am);border-color:var(--am)}}
 a{{color:var(--cy)}}
 footer{{border-top:1px solid var(--bd);margin-top:2.5rem;padding-top:1.25rem;color:var(--mut);font-size:.85rem}}
 code{{background:var(--panel);padding:.08rem .3rem;border-radius:.3rem;font-size:.85em}}
-@media (max-width:640px){{th,td{{padding:.5rem .4rem}} td.num{{white-space:normal}}}}
+.field-label{{display:none}}
+tbody th{{font-weight:600}}
+@media (max-width:52rem){{
+  main,header,footer{{padding-inline:1rem}}
+  header{{margin-bottom:0}}
+  h1 small{{display:block;margin-top:.15rem;letter-spacing:normal}}
+  main{{padding-block:1.5rem}}
+  section:first-child h2{{margin-top:0}}
+  table,caption,tbody,tr,tbody th,td{{display:block}}
+  caption{{padding:0 0 .8rem}}
+  thead{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+  tbody tr{{margin-bottom:1rem;padding:1rem;border:1px solid var(--bd);border-radius:.65rem;background:var(--panel)}}
+  tbody th,td{{padding:0;border:0;overflow-wrap:anywhere}}
+  tbody th{{margin-bottom:.6rem;font-size:1.05rem}}
+  td{{display:grid;grid-template-columns:minmax(5.5rem,25%) minmax(0,1fr);gap:.8rem;padding:.5rem 0;border-top:1px solid var(--bd)}}
+  td:last-child{{padding-bottom:0}}
+  .field-label{{display:block;color:var(--mut);font-size:.8rem;font-weight:600}}
+  .pill{{border:0;border-left:2px solid;border-radius:0;padding:0 .5rem;font-size:inherit}}
+}}
 @media (prefers-reduced-motion: no-preference){{a{{transition:color .15s}}}}
 :focus-visible{{outline:2px solid var(--cy);outline-offset:2px}}
 """
@@ -55,22 +74,52 @@ def esc(s: str) -> str:
              .replace(">", "&gt;").replace('"', "&quot;"))
 
 
+def comparison(caption: str, columns: tuple[str, ...], rows: list[list[str]]) -> str:
+    """Render one set of trusted cell markup for wide and narrow layouts."""
+    headers = "".join(f'<th scope="col" role="columnheader">{esc(label)}</th>' for label in columns)
+    body = []
+    for row in rows:
+        cells = [f'<th scope="row" role="rowheader">{row[0]}</th>']
+        for label, value in zip(columns[1:], row[1:], strict=True):
+            cells.append(
+                f'<td role="cell"><span class="field-label" aria-hidden="true">{esc(label)}</span>'
+                f'<span>{value}</span></td>'
+            )
+        body.append('<tr role="row">' + "".join(cells) + '</tr>')
+    return (
+        f'<table role="table"><caption>{esc(caption)}</caption>'
+        f'<thead role="rowgroup"><tr role="row">{headers}</tr></thead>'
+        f'<tbody role="rowgroup">{"".join(body)}</tbody></table>'
+    )
+
+
 def build() -> str:
     reg = json.loads(REG.read_text(encoding="utf-8"))
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    pkg_rows = "".join(
-        f"<tr><td><a href=\"https://github.com/{esc(p['repo'].split(' ')[0])}\">{esc(p['name'])}</a></td>"
-        f"<td>{esc(p['role'])}</td><td><code>{esc(p['version_source'])}</code></td>"
-        f"<td><code>{esc(p['verify'])}</code></td><td>{esc(p['decision'])}</td></tr>"
-        for p in reg["packages"])
-    cli_rows = "".join(
-        f"<tr><td>{esc(c['cli'])}</td><td>{esc(c['native'])}</td>"
-        f"<td>{esc(', '.join(c['oss_overlays']))}</td>"
-        f"<td class='num'>{esc(c['last_checked'])}</td>"
-        f"<td><span class='pill {'live' if c['measured_diff'].startswith('LIVE') else 'pend'}'>"
-        f"{esc(c['measured_diff'])}</span></td>"
-        f"<td>{esc(c['decision'])}</td></tr>"
-        for c in reg["cli_index"])
+    packages = [
+        [
+            f'<a href="https://github.com/{esc(p["repo"].split(" ")[0])}">{esc(p["name"])}</a>',
+            esc(p["role"]), f'<code>{esc(p["version_source"])}</code>',
+            f'<code>{esc(p["verify"])}</code>', esc(p["decision"]),
+        ]
+        for p in reg["packages"]
+    ]
+    clis = []
+    for c in reg["cli_index"]:
+        status = "live" if c["measured_diff"].startswith("LIVE") else "pend"
+        clis.append([
+            esc(c["cli"]), esc(c["native"]), esc(", ".join(c["oss_overlays"])),
+            f'<time datetime="{esc(c["last_checked"])}">{esc(c["last_checked"])}</time>',
+            f'<span class="pill {status}">{esc(c["measured_diff"])}</span>', esc(c["decision"]),
+        ])
+    package_table = comparison(
+        "Package family: versions read from each repo's schema, never duplicated here.",
+        ("Package", "Role", "Version source", "Verify gate", "Feeds"), packages,
+    )
+    cli_table = comparison(
+        "Native mechanisms + OSS overlays in the wild; measured diff only where battery rows exist.",
+        ("CLI", "Native harness", "OSS overlays", "Last checked", "Measured diff", "Feeds"), clis,
+    )
     n_pkg, n_cli = len(reg["packages"]), len(reg["cli_index"])
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -91,19 +140,11 @@ def build() -> str:
 <main role="main">
 <section aria-labelledby="sec-ours">
 <h2 id="sec-ours">Ours · the OmS package family</h2>
-<table>
-<caption>Package family: versions read from each repo's schema, never duplicated here.</caption>
-<thead><tr><th scope="col">Package</th><th scope="col">Role</th><th scope="col">Version source</th><th scope="col">Verify gate</th><th scope="col">Feeds</th></tr></thead>
-<tbody>{pkg_rows}</tbody>
-</table>
+{package_table}
 </section>
 <section aria-labelledby="sec-theirs">
 <h2 id="sec-theirs">Theirs · per-CLI harness surfaces</h2>
-<table>
-<caption>Native mechanisms + OSS overlays in the wild; measured diff only where battery rows exist.</caption>
-<thead><tr><th scope="col">CLI</th><th scope="col">Native harness</th><th scope="col">OSS overlays</th><th scope="col" class="num">Last checked</th><th scope="col">Measured diff</th><th scope="col">Feeds</th></tr></thead>
-<tbody>{cli_rows}</tbody>
-</table>
+{cli_table}
 </section>
 </main>
 <footer role="contentinfo">
