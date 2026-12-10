@@ -36,51 +36,51 @@
   "cli_index": [
     {
       "cli": "claude-code",
-      "native": "hooks (PreToolUse/Stop), skills (.claude/skills), subagents, MCP config, CLAUDE.md memory",
+      "native": "hooks (SessionStart/Stop/PostToolUse wired here; PreToolUse supported), skills (.claude/skills), subagents (.claude/agents), MCP config, CLAUDE.md memory",
       "oss_overlays": ["awesome-claude-code", "superpowers (obra)", "claude-skills collections", "hookify rules"],
-      "last_checked": "2026-11-02",
-      "measured_diff": "adapter SHIPPED (Stop hook, metadata rows); MATRIX PROBE 2026-11-03: single-shot 3/3 at 17.4s avg; AGENTIC 10/10 at 38.7s (7-task multi-step battery); live receipt rows pending settings.json wire (GATE held)",
+      "last_checked": "2026-12-08",
+      "measured_diff": "adapter SHIPPED (Stop hook, metadata rows); MATRIX PROBE 2026-11-03: single-shot 3/3 at 17.4s avg; AGENTIC 10/10 at 38.7s (7-task multi-step battery); SURFACE RE-VERIFY 2026-12-08 on 2.1.332: 503 skills, 105 agents, 6 MCP servers, CLAUDE.md loaded; the hooks wire TURNED (SessionStart, Stop, PostToolUse now in settings.json) but the receipts ledger holds 0 claude rows, so the live-row half of the gate is still open",
       "decision": "adapter shipped 2026-10-24 (selftested: row shape, privacy whitelist, malformed-stdin safety); battery v3 task-graph seeded LIVE on gateway rail"
     },
     {
       "cli": "codex",
-      "native": "AGENTS.md instruction hierarchy, prompts, sandbox/exec policies, notify hooks",
+      "native": "AGENTS.md instruction hierarchy, prompts, sandbox/exec policies, notify hooks, plugin marketplaces (openai-bundled, openai-primary-runtime, claude-plugins-official, superpowers-marketplace)",
       "oss_overlays": ["AGENTS.md packs", "prompt catalogs"],
-      "last_checked": "2026-11-02",
-      "measured_diff": "adapter SHIPPED (notify hook, metadata rows); MATRIX PROBE 2026-11-03: single-shot 3/3 at 17.8s; AGENTIC 7/7 at 36.5s with danger-full-access - its workspace-write sandbox denied workspace reads inconsistently (7/10) and policy is recorded per row; live rows pending config.toml wire (GATE held)",
+      "last_checked": "2026-12-08",
+      "measured_diff": "adapter SHIPPED (notify hook, metadata rows); MATRIX PROBE 2026-11-03: single-shot 3/3 at 17.8s; AGENTIC 7/7 at 36.5s with danger-full-access - its workspace-write sandbox denied workspace reads inconsistently (7/10) and policy is recorded per row; SURFACE RE-VERIFY 2026-12-08 on 0.169.0: sandbox_mode=workspace-write, approval_policy=on-request, approvals_reviewer=guardian_subagent, notify wired in config.toml, root AGENTS.md present, 5 marketplaces configured (a surface not previously recorded); receipts ledger holds 0 codex rows, live-row gate still open",
       "decision": "adapter shipped + selftested 2026-10-24; cross-harness counts codex ledgers zero-change"
     },
     {
       "cli": "opencode",
-      "native": "plugins (events incl. model calls), agents config, skills, MCP",
+      "native": "plugins (events incl. model calls), agents config, skills, commands, MCP, receipts ledger",
       "oss_overlays": ["oh-my-openagent (OmO; formerly oh-my-opencode)", "community plugin ecosystem"],
-      "last_checked": "2026-11-02",
-      "measured_diff": "LIVE - 360 graded rows, $0.072 lifetime spend (measured 2026-11-02), battery v7 = 22 single-shot tasks; VELOCITY 2026-11-04: gateway direct DS-flash 1.81s on probe tasks vs opencode CLI 2.37s (harness overhead only ~0.56s) vs subscription CLIs 13.8-17.8s; parallel battery c=1 44.8s -> c=3 10.9s (4.1x) -> c=6 14.8s (overload; c~3 sweet spot); AGENTIC 10/10 at 15.1s avg, $0.081181/task (~600x a single-shot task); merges 2026-11-02/03: #419 #421-427 #429-435 #437 #444 #453 #456 #459 (first-run guards, silent-fade exit codes, argv refusal, CI fleet selftests, OmO-native corps, export coverage guard, nightly preflight, weekly freshness, harness matrix, agentic battery x7, cost model, gateway concurrency); nightly 03:30; weekly review SUNDAYS 04:00",
+      "last_checked": "2026-12-08",
+      "measured_diff": "LIVE - 360 graded rows, $0.072 lifetime spend (measured 2026-11-02), battery v7 = 22 single-shot tasks; VELOCITY 2026-11-04: gateway direct DS-flash 1.81s on probe tasks vs opencode CLI 2.37s (harness overhead only ~0.56s) vs subscription CLIs 13.8-17.8s; parallel battery c=1 44.8s -> c=3 10.9s (4.1x) -> c=6 14.8s (overload; c~3 sweet spot); AGENTIC 10/10 at 15.1s avg, $0.081181/task (~600x a single-shot task); merges 2026-11-02/03: #419 #421-427 #429-435 #437 #444 #453 #456 #459 (first-run guards, silent-fade exit codes, argv refusal, CI fleet selftests, OmO-native corps, export coverage guard, nightly preflight, weekly freshness, harness matrix, agentic battery x7, cost model, gateway concurrency); nightly 03:30; weekly review SUNDAYS 04:00; SURFACE RE-VERIFY 2026-12-08 on v2.4.6: plugin oh-my-openagent loaded, 2 MCP servers, agents/skills/commands present, and this harness owns the only live receipts rows in the estate",
       "decision": "primary rail today; the reference all adapters must match; nightly battery + weekly routing review are the decision conveyor"
     },
     {
       "cli": "grok",
-      "native": ".grok rules/skills, hooks compat, machine-brief memory",
+      "native": "rules (~/.grok/rules), skills (~/.grok/skills), hooks dir + compat, machine-brief memory (00-starlight-session.md)",
       "oss_overlays": ["grok-harness-adapter patterns"],
-      "last_checked": "2026-11-02",
-      "measured_diff": "adapter SHIPPED (session-stop hook, metadata rows); MATRIX PROBE 2026-11-03: single-shot 3/3 at 13.8s (fastest subscription rail); AGENTIC 10/11 at 25.4s (one flake recorded honestly: no tool action, passed on retry); headless shape is --single (prompt as its value); live rows pending ~/.grok hooks wire (GATE held)",
+      "last_checked": "2026-12-08",
+      "measured_diff": "adapter SHIPPED (session-stop hook, metadata rows); MATRIX PROBE 2026-11-03: single-shot 3/3 at 13.8s (fastest subscription rail); AGENTIC 10/11 at 25.4s (one flake recorded honestly: no tool action, passed on retry); headless shape is --single (prompt as its value); SURFACE RE-VERIFY 2026-12-08 on v1.0.77: 3 rules incl 00-starlight-session.md, 35 skills, ~/.grok/hooks carries session-boot.json + impeccable.json BUT config.toml sets hooks = false, so the hook wire is still OPEN - the pending wire note stands, now with the exact cause on record",
       "decision": "adapter shipped + selftested 2026-10-24; cross-harness counts grok ledgers zero-change"
     },
     {
       "cli": "antigravity",
-      "native": "AGENTS.md/GEMINI.md, gemini flows, MCP",
+      "native": "AGENTS.md/GEMINI.md, .agents/rules/*.md with YAML trigger (always_on|model_decision|glob|manual), .agents/rules.json includes, lifecycle hooks, skills, plugins, subagents, sidecars, MCP, marketplace; 24KB/file + 20k-token aggregate rule budgets",
       "oss_overlays": ["gemini agent packs"],
-      "last_checked": "2026-10-24",
-      "measured_diff": "pending (adapter)",
-      "decision": "park until battery v3; watch for hook/skill surface"
+      "last_checked": "2026-12-08",
+      "measured_diff": "verified 2026-12-08 against antigravity.google/docs/rules and the Extend nav: rule trigger is always_on|model_decision|glob|manual, @[label](path) inlines while @filename rewrites to a canonical path, 24,000-byte per-file cap and 20,000-token aggregate budget, missing/invalid trigger is silently discarded; Extend nav lists lifecycle hooks, skills, plugins, subagents, sidecars and marketplace - the surface the old park decision said to watch for is now PRESENT",
+      "decision": "park stays, but no longer on surface uncertainty: hooks, skills, plugins, subagents and sidecars all ship. The reason to park is capacity/priority, not a missing surface. First action when unparked is a lifecycle-hook adapter, since hooks exist"
     },
     {
       "cli": "cursor",
-      "native": ".cursor rules, project docs",
+      "native": ".cursor/rules/*.mdc with description/globs/alwaysApply frontmatter, nested AGENTS.md, team + user rules, plugin marketplace (.cursor-plugin/marketplace.json), cloud agents",
       "oss_overlays": ["rule packs"],
-      "last_checked": "2026-10-24",
-      "measured_diff": "pending (adapter)",
-      "decision": "lowest native harness surface; park"
+      "last_checked": "2026-12-08",
+      "measured_diff": "verified 2026-12-08 against cursor.com/docs/context/rules: four rule types (always / intelligently by description / globs / manual), a plain .md in .cursor/rules is ignored by the rules system for lack of frontmatter, nested AGENTS.md merges with the more specific file winning, precedence Team then Project then User, and rules ship inside plugins via .cursor-plugin/marketplace.json. Nothing is wired on this machine: ~/.cursor/rules is absent",
+      "decision": "park on capacity, not surface: the lowest-native-harness-surface rationale is outdated - rules with frontmatter, nested AGENTS.md, team rules and a plugin marketplace all ship. No local install and no rules dir here, so no adapter is possible until it is installed"
     },
     {
       "cli": "ruflo",
